@@ -246,7 +246,7 @@ def imagegroup():
 @click.option('--sparse', is_flag=True, default=False, help="Don't count black pixels in mode or average calculations. For images, eliminates edge ghosting in 2x2x2 downsample. For segmentation, prevents small objects from disappearing at high mip levels.")
 @click.option('--chunk-size', type=Tuple3(), default=None, help="Chunk size of new layers. e.g. 128,128,64")
 @click.option('--compress', default=None, help="Set the image compression scheme. Options: 'none', 'gzip', 'br'")
-@click.option('--volumetric', is_flag=True, default=False, help="Use 2x2x2 downsampling.")
+@click.option('--volumetric', is_flag=True, default=False, help="Use 2x2x2 downsampling. (alias of --factor 2,2,2)")
 @click.option('--delete-bg', is_flag=True, default=False, help="Issue a delete instead of uploading a background tile. This is helpful on systems that don't like tiny files.")
 @click.option('--bg-color', default=0, help="Determines which color is regarded as background. Default: 0")
 @click.option('--sharded', is_flag=True, default=False, help="Generate sharded downsamples which reduces the number of files.")
@@ -256,13 +256,14 @@ def imagegroup():
 @click.option('--yrange', type=Tuple2(), default=None, help="If specified, set y-bounds for downsampling in terms of selected mip. By default the whole dataset is selected. The bounds must be chunk aligned to the task size (maybe mysterious... use igneous design to investigate). e.g. 0,1024", show_default=True)
 @click.option('--zrange', type=Tuple2(), default=None, help="If specified, set z-bounds for downsampling in terms of selected mip. By default the whole dataset is selected. The bounds must be chunk aligned to the task size (maybe mysterious... use igneous design to investigate). e.g. 0,1", show_default=True)
 @click.option('--codec-threads', default=1, help="Some codecs, e.g. crackle, jxl, support multithreading. This sets the number of threads. 0 means num cpu cores.", show_default=True)
+@click.option('--factor', type=Tuple3(), default=None, help="Manually set the downsample factor.")
 @click.pass_context
 def downsample(
   ctx, path, queue, mip, fill_missing, 
   num_mips, encoding, encoding_level, encoding_effort, 
   sparse, chunk_size, compress, volumetric,
   delete_bg, bg_color, sharded, memory,
-  xrange, yrange, zrange, method, codec_threads,
+  xrange, yrange, zrange, method, codec_threads, factor,
 ):
   """
   Create an image pyramid for grayscale or labeled images.
@@ -278,9 +279,10 @@ def downsample(
   current top mip level of the pyramid. This builds it even taller
   (referred to as "superdownsampling").
   """
-  factor = (2,2,1)
-  if volumetric:
-    factor = (2,2,2)
+  if factor is None:
+    factor = (2,2,1)
+    if volumetric:
+      factor = (2,2,2)
 
   if compress and compress.lower() in ("none", "false"):
     compress = False

@@ -722,7 +722,7 @@ def ImageShardDownsampleTask(
     mip=mip, bounded=False, progress=False,
     codec_threads=codec_threads,
   )
-  chunk_size = src_vol.meta.chunk_size(mip)
+  chunk_size = src_vol.meta.chunk_size(mip + 1)
 
   bbox = Bbox(offset, offset + shape)
   bbox = bbox.expand_to_chunk_size(
@@ -759,6 +759,8 @@ def ImageShardDownsampleTask(
   zbox.maxpt.z = zbox.minpt.z + cz
 
   # Need to save memory for segmentation... it's big.
+  # That said, this technique only saves ~30% (the downsample) because the
+  # whole z-chunk needs to be downloaded before crackle conversion.
   renumber = src_vol.layer_type == "segmentation"
   use_crackle = (src_vol.layer_type == "segmentation") and (np.all(factor == np.array([2,2,1])))
   if use_crackle:

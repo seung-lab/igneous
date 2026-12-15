@@ -461,7 +461,7 @@ def image_redirect(src, dest):
     print("The destination path may not be a RAM volume.")
     return
 
-  info = cf_src.get_json("info")
+  info = cf_src.get_json("info") or {}
 
   dest_cloudpath = cf_dest.cloudpath
   if cf_dest._path.alias:

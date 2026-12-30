@@ -650,7 +650,6 @@ def ImageShardTransferTask(
   dst_bbox = Bbox.clamp(dst_bbox, dst_vol.meta.bounds(mip))
 
   src_bbox = dst_bbox - translate
-  src_bbox = Bbox.clamp(src_bbox, src_vol.meta.bounds(mip))
 
   can_handle_edge = (
     (not dst_vol.image.is_sharded(mip))
@@ -664,6 +663,8 @@ def ImageShardTransferTask(
   fullpathfn = lambda vol, fname: vol.meta.join(vol.cloudpath, vol.meta.key(mip), fname)
   if (
     src_bbox == dst_bbox
+    # direct transfers copy existing chunks, so they need every one to exist
+    and src_vol.meta.bounds(mip).contains_bbox(src_bbox)
     and np.all(src_vol.chunk_size == dst_vol.chunk_size)
     and agglomerate == False
     and can_handle_edge
